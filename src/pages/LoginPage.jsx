@@ -31,7 +31,7 @@ const LoginPage = () => {
 
       console.log("Login successful:", response.data);
 
-      navigate("/chat", { replace: true });
+      navigate("/users", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     } finally {
