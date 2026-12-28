@@ -30,6 +30,8 @@ function Avatar({ user }) {
 
 export default function ChatApp() {
   const navigate = useNavigate();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [friends, setFriends] = useState(initialFriends);
   const [requests, setRequests] = useState(initialRequests);
   const [activeId, setActiveId] = useState(null);
@@ -55,11 +57,13 @@ export default function ChatApp() {
   };
 
   const logout = async () => {
+    setLoggingOut(true);
     try {
       await api.post("/logout");
       navigate("/login", { replace: true });
     } catch {
       alert("Logout failed. Please try again.");
+      setLoggingOut(false);
     }
   };
 
@@ -132,7 +136,7 @@ export default function ChatApp() {
                 <span className="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full bg-rose-500 text-[10px] font-bold text-white">{requests.length}</span>
               )}
             </button>
-            <button aria-label="Log out" title="Log out" className={iconBtn} onClick={logout}><LogOut size={20} /></button>
+            <button aria-label="Log out" title="Log out" className={iconBtn} onClick={() => setConfirmLogout(true)}><LogOut size={20} /></button>
           </div>
         </header>
 
@@ -269,6 +273,28 @@ export default function ChatApp() {
           </>
         )}
       </main>
+
+      {confirmLogout && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => !loggingOut && setConfirmLogout(false)}
+          onKeyDown={(e) => e.key === "Escape" && !loggingOut && setConfirmLogout(false)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="logout-title" onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-3xl bg-white p-6 text-center shadow-xl">
+            <h2 id="logout-title" className="text-lg font-bold">Log out?</h2>
+            <p className="mt-1 text-sm text-slate-500">Are you sure you want to log out?</p>
+            <div className="mt-5 flex gap-3">
+              <button autoFocus disabled={loggingOut} onClick={() => setConfirmLogout(false)}
+                className="flex-1 rounded-xl border border-slate-300 py-2.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-50">
+                Cancel
+              </button>
+              <button disabled={loggingOut} onClick={logout}
+                className="flex-1 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">
+                {loggingOut ? "Logging out..." : "Log out"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

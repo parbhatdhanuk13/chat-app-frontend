@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Mail, Lock, MessageCircle, Loader2, AlertCircle } from "lucide-react";
+import { User, Mail, Lock, MessageCircle, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
 import api from "../api/api";
 
 const fields = [
@@ -14,6 +14,7 @@ const RegisterPage = () => {
   const [data, setData] = useState({ username: "", email: "", password: "", confirmPassword: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [visible, setVisible] = useState({});
   const navigate = useNavigate();
 
   const handleChange = (e) => setData({ ...data, [e.target.name]: e.target.value });
@@ -58,9 +59,20 @@ const RegisterPage = () => {
                   {...input}
                   value={data[input.name]}
                   onChange={handleChange}
+                  type={visible[input.name] ? "text" : input.type}
                   required
                   className="min-w-0 flex-1 bg-transparent py-3 font-normal text-slate-900 outline-none"
                 />
+                {input.type === "password" && (
+                  <button
+                    type="button"
+                    onClick={() => setVisible((v) => ({ ...v, [input.name]: !v[input.name] }))}
+                    aria-label={`${visible[input.name] ? "Hide" : "Show"} ${label.toLowerCase()}`}
+                    className="hover:text-slate-700"
+                  >
+                    {visible[input.name] ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                )}
               </div>
             </label>
           ))}
