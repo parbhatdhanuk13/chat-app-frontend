@@ -1,12 +1,15 @@
-
 import { LogOut, UserRound, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import api from "../api/api";
 import { useNavigate } from "react-router-dom";
+
+
+
 export default function UserPage() {
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
-  
+  const [currentUser, setcurrentUser] = useState({});
+
   const getUsers = async () => {
     try {
       const response = await api.get("/users");
@@ -18,17 +21,29 @@ export default function UserPage() {
     }
   };
 
-  const handleLogout=async()=>{
+  const me = async () => {
     try {
-      await api.post("/logout")
-      navigate('/login')
+      const response = await api.get("/me");
+      if (response) {
+        setcurrentUser(response.data);
+      }
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.post("/logout");
+      navigate("/login");
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   useEffect(() => {
     getUsers();
+    me();
   }, []);
 
   return (
@@ -38,7 +53,7 @@ export default function UserPage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
           <div>
             <h1 className="text-2xl font-bold text-white">
-              Welcome!
+              Welcome {currentUser?.username}!
             </h1>
             <p className="mt-1 text-sm text-indigo-100">
               Connect and chat with your friends.
@@ -57,12 +72,9 @@ export default function UserPage() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-5xl px-6 py-8">
-
         {/* Friends Heading */}
         <div className="mb-5">
-          <h2 className="text-xl font-bold text-white">
-            All Friends
-          </h2>
+          <h2 className="text-xl font-bold text-white">All Friends</h2>
           <p className="mt-1 text-sm text-indigo-100">
             Your friends are listed below.
           </p>
@@ -70,9 +82,8 @@ export default function UserPage() {
 
         {/* User List */}
         <div className="overflow-hidden rounded-2xl bg-white shadow-xl">
-
           <div className="max-h-[65vh] divide-y divide-slate-100 overflow-y-auto">
-            {users.map((user) => (
+            {users?.map((user) => (
               <div
                 key={user.id}
                 className="flex items-center gap-4 px-5 py-4 transition hover:bg-indigo-50"
@@ -93,9 +104,7 @@ export default function UserPage() {
                 </div>
 
                 {/* Message Icon */}
-                <button
-                  className="rounded-xl p-2.5 text-indigo-500 transition hover:bg-indigo-100 hover:text-indigo-700"
-                >
+                <button className="rounded-xl p-2.5 text-indigo-500 transition hover:bg-indigo-100 hover:text-indigo-700">
                   <MessageCircle size={20} />
                 </button>
               </div>
@@ -107,7 +116,6 @@ export default function UserPage() {
               </div>
             )}
           </div>
-
         </div>
       </main>
     </div>

@@ -5,6 +5,7 @@ import RegisterPage from './pages/RegisterPage';
 import { ToastContainer } from "react-toastify";
 import NotFound from './component/NotFound';
 import UserPage from './pages/UserPage';
+import ChatSection from './pages/ChatPage';
 const App = () => {
   return (
     <BrowserRouter>
@@ -13,6 +14,7 @@ const App = () => {
       <Route path='/register' element={<RegisterPage/>} />
       <Route path='/login' element={<LoginPage/>} />
        <Route path='/users' element={<UserPage/>} />
+       <Route path='/chat' element={<ChatSection/>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
     <ToastContainer position="top-right" autoClose={3000} />
