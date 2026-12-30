@@ -4,8 +4,6 @@ import api from "../api/api";
 import { Link, useNavigate } from "react-router-dom";
 import socket from "../api/socketApi";
 
-
-
 export default function UserPage() {
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
@@ -87,27 +85,33 @@ export default function UserPage() {
           <div className="max-h-[65vh] divide-y divide-slate-100 overflow-y-auto">
             {users?.map((user) => (
               <>
-              <Link to={`/chat`} state={user}>
-              <div
-                key={user?.id}
-                className="flex items-center gap-4 px-5 py-4 transition hover:bg-indigo-50"
-              >
-                {/* Avatar */}
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
-                  <UserRound size={23} />
-                </div>
+                <Link
+                  to={`/chat`}
+                  state={{
+                    ...user,
+                    currentUserId: currentUser.id,
+                  }}
+                >
+                  <div
+                    key={user?.id}
+                    className="flex items-center gap-4 px-5 py-4 transition hover:bg-indigo-50"
+                  >
+                    {/* Avatar */}
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+                      <UserRound size={23} />
+                    </div>
 
-                {/* User Details */}
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold text-slate-900">
-                    {user.name}
-                  </h3>
-                  <p className="mt-1 truncate text-sm text-slate-500">
-                    {user.email}
-                  </p>
-                </div>
-              </div>
-              </Link>
+                    {/* User Details */}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-semibold text-slate-900">
+                        {user.name}
+                      </h3>
+                      <p className="mt-1 truncate text-sm text-slate-500">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
               </>
             ))}
 
