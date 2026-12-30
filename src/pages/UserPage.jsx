@@ -1,7 +1,8 @@
 import { LogOut, UserRound, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import api from "../api/api";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import socket from "../api/socketApi";
 
 
 
@@ -35,6 +36,7 @@ export default function UserPage() {
   const handleLogout = async () => {
     try {
       await api.post("/logout");
+      socket.disconnect();
       navigate("/login");
     } catch (error) {
       console.log(error);
@@ -84,8 +86,10 @@ export default function UserPage() {
         <div className="overflow-hidden rounded-2xl bg-white shadow-xl">
           <div className="max-h-[65vh] divide-y divide-slate-100 overflow-y-auto">
             {users?.map((user) => (
+              <>
+              <Link to={`/chat`} state={user}>
               <div
-                key={user.id}
+                key={user?.id}
                 className="flex items-center gap-4 px-5 py-4 transition hover:bg-indigo-50"
               >
                 {/* Avatar */}
@@ -102,12 +106,9 @@ export default function UserPage() {
                     {user.email}
                   </p>
                 </div>
-
-                {/* Message Icon */}
-                <button className="rounded-xl p-2.5 text-indigo-500 transition hover:bg-indigo-100 hover:text-indigo-700">
-                  <MessageCircle size={20} />
-                </button>
               </div>
+              </Link>
+              </>
             ))}
 
             {users.length === 0 && (
